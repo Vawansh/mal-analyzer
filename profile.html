@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A personalized look at your latest anime and manga activity." />
+    <title>Your MAL Home — MAL Analyzer</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="poster-backdrop" aria-hidden="true">
+      <div class="poster-row poster-row-one"><div class="poster-track" id="poster-row-one"></div></div>
+      <div class="poster-row poster-row-two"><div class="poster-track" id="poster-row-two"></div></div>
+      <div class="poster-row poster-row-three"><div class="poster-track" id="poster-row-three"></div></div>
+      <div class="poster-row poster-row-four"><div class="poster-track" id="poster-row-four"></div></div>
+    </div>
+    <div class="poster-overlay" aria-hidden="true"></div>
+    <main class="page-shell results-shell">
+      <header class="topbar" aria-label="Site header">
+        <a class="brand" href="./" aria-label="MAL Analyzer home">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span>MAL <span class="brand-light">Analyzer</span></span>
+        </a>
+        <a class="back-link" href="./">← Change username</a>
+        <button class="settings-button" type="button" aria-label="Open appearance settings" aria-haspopup="dialog" aria-controls="appearance-settings"><span aria-hidden="true">⚙</span><span class="settings-label">Settings</span></button>
+        <button class="motion-toggle" type="button" aria-pressed="false" aria-label="Pause background animation">Ⅱ</button>
+      </header>
+
+      <section class="results-content profile-home" aria-labelledby="profile-title">
+        <p class="eyebrow"><span class="status-dot"></span> YOUR ANIME & MANGA HOME</p>
+        <h1 class="results-title" id="profile-title">Welcome, <span id="profile-greeting">anime fan.</span></h1>
+        <p class="results-intro" id="profile-intro">Here’s what you’ve been watching and reading lately.</p>
+
+        <a class="wrapped-banner" id="wrapped-banner" href="#" aria-label="Open your yearly Wrapped">
+          <span class="wrapped-banner-copy">
+            <span class="wrapped-banner-kicker">YOUR YEAR, REPLAYED</span>
+            <strong>Ready to see your Wrapped?</strong>
+            <span>Explore your completions, scores, and most-watched months.</span>
+          </span>
+          <span class="wrapped-banner-cta">Check your Wrapped <span aria-hidden="true">→</span></span>
+        </a>
+
+        <div class="results-state" id="profile-state" role="status" aria-live="polite">
+          <span class="loading-spinner" aria-hidden="true"></span>
+          <span>Loading your latest activity…</span>
+        </div>
+
+        <div class="profile-dashboard" id="profile-dashboard" hidden>
+          <section class="wrapped-panel recent-panel" aria-labelledby="recent-anime-title">
+            <div class="panel-heading">
+              <div><p class="eyebrow">RECENT ACTIVITY</p><h2 id="recent-anime-title">Recently watched anime</h2></div>
+              <span class="panel-unit">latest 10</span>
+            </div>
+            <div class="media-grid" id="recent-anime-list"></div>
+          </section>
+
+          <section class="wrapped-panel recent-panel" aria-labelledby="recent-manga-title">
+            <div class="panel-heading">
+              <div><p class="eyebrow">RECENT ACTIVITY</p><h2 id="recent-manga-title">Recently read manga</h2></div>
+              <span class="panel-unit">latest 10</span>
+            </div>
+            <div class="media-grid" id="recent-manga-list"></div>
+            <p class="profile-list-error" id="profile-manga-error" hidden></p>
+          </section>
+          <p class="data-note">Activity is ordered by the latest update saved on your public MyAnimeList lists.</p>
+          <section class="recommendation-panel home-recommendations" aria-labelledby="recommendation-title">
+            <div class="recommendation-copy">
+              <p class="eyebrow">READY FOR WHAT’S NEXT?</p>
+              <h2 id="recommendation-title">Let your next favorite find you.</h2>
+              <p>Pick a lane and we’ll help you find something new.</p>
+            </div>
+            <div class="recommend-actions">
+              <a class="recommend-button" href="./recommendations-anime.html?username=" id="anime-recommend-link">
+                <span class="recommend-icon" aria-hidden="true">✦</span>
+                <span class="recommend-label">Anime recommendations<small>Get 10 picks for you</small></span>
+                <span class="recommend-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="recommend-button manga-recommend-button" href="./recommendations-manga.html?username=" id="manga-recommend-link">
+                <span class="recommend-icon" aria-hidden="true">▤</span>
+                <span class="recommend-label">Manga recommendations<small>Get 10 picks for you</small></span>
+                <span class="recommend-arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Made from your publicly available MyAnimeList list data.</span>
+        <span class="footer-mark" aria-hidden="true">✳</span>
+      </footer>
+    </main>
+    <dialog class="appearance-dialog" id="appearance-settings" aria-labelledby="appearance-title">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">MAKE IT YOURS</p><h2 id="appearance-title">Appearance</h2></div>
+        <button class="dialog-close" type="button" aria-label="Close settings">×</button>
+      </div>
+      <section class="settings-section" aria-labelledby="theme-heading">
+        <h3 id="theme-heading">Color theme</h3>
+        <div class="theme-options" id="theme-options"></div>
+      </section>
+      <section class="settings-section" aria-labelledby="mode-heading">
+        <h3 id="mode-heading">Display mode</h3>
+        <div class="mode-options" id="mode-options" role="group" aria-label="Display mode">
+          <button type="button" data-mode-option="dark">☾ <span>Dark</span></button>
+          <button type="button" data-mode-option="light">☀ <span>Light</span></button>
+        </div>
+      </section>
+      <p class="settings-note">Your appearance choices are saved on this device.</p>
+    </dialog>
+    <script src="./script.js?v=season-order-4"></script>
+  </body>
+</html>

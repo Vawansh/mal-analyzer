@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A year in anime, recapped from a public MyAnimeList list." />
+    <title>Your Anime Year — MAL Analyzer</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="poster-backdrop" aria-hidden="true">
+      <div class="poster-row poster-row-one"><div class="poster-track" id="poster-row-one"></div></div>
+      <div class="poster-row poster-row-two"><div class="poster-track" id="poster-row-two"></div></div>
+      <div class="poster-row poster-row-three"><div class="poster-track" id="poster-row-three"></div></div>
+      <div class="poster-row poster-row-four"><div class="poster-track" id="poster-row-four"></div></div>
+    </div>
+    <div class="poster-overlay" aria-hidden="true"></div>
+    <main class="page-shell results-shell">
+      <header class="topbar" aria-label="Site header">
+        <a class="brand" href="./" aria-label="MAL Analyzer home">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span>MAL <span class="brand-light">Analyzer</span></span>
+        </a>
+        <a class="back-link" href="./">← New search</a>
+        <button class="settings-button" type="button" aria-label="Open appearance settings" aria-haspopup="dialog" aria-controls="appearance-settings"><span aria-hidden="true">⚙</span><span class="settings-label">Settings</span></button>
+        <button class="motion-toggle" type="button" aria-pressed="false" aria-label="Pause background animation">Ⅱ</button>
+      </header>
+
+      <section class="results-content wrapped-content" aria-labelledby="results-title">
+        <p class="eyebrow"><span class="status-dot"></span> YOUR YEAR IN ANIME & MANGA</p>
+        <div class="wrapped-heading">
+          <div>
+            <h1 class="results-title" id="results-title">Your year, <span>rewound.</span></h1>
+            <p class="results-intro" id="results-description">Pick a year to see your recap.</p>
+          </div>
+        </div>
+        <p class="profile-link-wrap" id="profile-link-wrap"></p>
+
+        <nav class="year-nav" id="year-nav" aria-label="Choose a recap year"></nav>
+
+        <div class="results-state" id="results-state" role="status" aria-live="polite">
+          <span class="loading-spinner" aria-hidden="true"></span>
+          <span>Loading your anime and manga lists…</span>
+        </div>
+
+        <div class="wrapped-dashboard" id="wrapped-dashboard" hidden>
+          <section class="recap-section" aria-labelledby="anime-section-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">ANIME RECAP</p>
+                <h2 id="anime-section-title">The anime you finished</h2>
+                <p class="section-hint">TV, movies, OVAs, and specials all count.</p>
+              </div>
+              <span class="section-count" id="anime-section-count"></span>
+            </div>
+            <div class="stat-grid" aria-label="Yearly anime statistics">
+            <article class="stat-card stat-card-primary">
+              <span class="stat-label">COMPLETED</span>
+              <strong class="stat-value" id="stat-completed">—</strong>
+              <span class="stat-caption">anime completed</span>
+              <span class="stat-ornament" aria-hidden="true">✳</span>
+            </article>
+            <article class="stat-card stat-card-violet">
+              <span class="stat-label">EPISODES WATCHED</span>
+              <strong class="stat-value" id="stat-episodes">—</strong>
+              <span class="stat-caption">logged on completed anime</span>
+              <span class="stat-ornament" aria-hidden="true">▶</span>
+            </article>
+            <article class="stat-card stat-card-blue">
+              <span class="stat-label">YOUR AVERAGE SCORE</span>
+              <strong class="stat-value"><span id="stat-average">—</span><small>/10</small></strong>
+              <span class="stat-caption" id="stat-scored-count">from your MAL ratings</span>
+              <span class="stat-ornament" aria-hidden="true">✦</span>
+            </article>
+            <article class="stat-card stat-card-gold genre-stat">
+              <span class="stat-label">FAVORITE GENRE</span>
+              <strong class="stat-value stat-month" id="stat-favorite-genre">Loading…</strong>
+              <span class="stat-caption" id="stat-favorite-genre-count">Based on anime genres</span>
+              <span class="stat-ornament" aria-hidden="true">✧</span>
+            </article>
+            </div>
+
+            <section class="wrapped-panel month-panel" aria-labelledby="month-title">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">MONTH BY MONTH</p>
+                <h2 id="month-title">When you finished shows</h2>
+              </div>
+              <span class="panel-unit">completions</span>
+            </div>
+            <div class="month-chart" id="month-chart" role="img" aria-label="Anime completions by month"></div>
+            </section>
+
+            <section class="wrapped-panel top-list-panel" aria-labelledby="anime-top-title">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">YOUR PERSONAL CHART</p>
+                  <h2 id="anime-top-title">Top 10 anime</h2>
+                </div>
+                <span class="panel-unit">ranked by your MAL score</span>
+              </div>
+              <div class="media-grid" id="anime-top-list"></div>
+            </section>
+          </section>
+
+          <section class="recap-section manga-section" aria-labelledby="manga-section-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">MANGA RECAP</p>
+                <h2 id="manga-section-title">The pages you turned</h2>
+              </div>
+              <span class="section-count" id="manga-section-count"></span>
+            </div>
+            <div class="empty-state manga-error" id="manga-error" hidden></div>
+            <div id="manga-results">
+            <div class="stat-grid manga-stat-grid" aria-label="Yearly manga statistics">
+              <article class="stat-card stat-card-violet">
+                <span class="stat-label">COMPLETED</span>
+                <strong class="stat-value" id="stat-manga-completed">—</strong>
+                <span class="stat-caption">manga completed</span>
+                <span class="stat-ornament" aria-hidden="true">▤</span>
+              </article>
+              <article class="stat-card stat-card-blue">
+                <span class="stat-label">CHAPTERS READ</span>
+                <strong class="stat-value" id="stat-chapters">—</strong>
+                <span class="stat-caption">logged on completed manga</span>
+                <span class="stat-ornament" aria-hidden="true">⌁</span>
+              </article>
+              <article class="stat-card stat-card-gold">
+                <span class="stat-label">YOUR AVERAGE SCORE</span>
+                <strong class="stat-value"><span id="stat-manga-average">—</span><small>/10</small></strong>
+                <span class="stat-caption" id="stat-manga-scored-count">from your MAL ratings</span>
+                <span class="stat-ornament" aria-hidden="true">✦</span>
+              </article>
+              <article class="stat-card stat-card-primary">
+                <span class="stat-label">YOUR TOP-RATED</span>
+                <strong class="manga-spotlight" id="manga-top-title">—</strong>
+                <span class="stat-caption" id="manga-top-score">highest score this year</span>
+                <span class="stat-ornament" aria-hidden="true">★</span>
+              </article>
+            </div>
+            <section class="wrapped-panel top-list-panel" aria-labelledby="manga-top-heading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">YOUR PERSONAL CHART</p>
+                  <h2 id="manga-top-heading">Top 10 manga</h2>
+                </div>
+                <span class="panel-unit">ranked by your MAL score</span>
+              </div>
+              <div class="media-grid" id="manga-top-list"></div>
+            </section>
+            </div>
+          </section>
+
+          <p class="data-note" id="data-note">Based on completion dates and scores saved on your public MyAnimeList lists.</p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Made from your publicly available MyAnimeList list data.</span>
+        <span class="footer-mark" aria-hidden="true">✳</span>
+      </footer>
+    </main>
+    <dialog class="appearance-dialog" id="appearance-settings" aria-labelledby="appearance-title">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">MAKE IT YOURS</p><h2 id="appearance-title">Appearance</h2></div>
+        <button class="dialog-close" type="button" aria-label="Close settings">×</button>
+      </div>
+      <section class="settings-section" aria-labelledby="theme-heading">
+        <h3 id="theme-heading">Color theme</h3>
+        <div class="theme-options" id="theme-options"></div>
+      </section>
+      <section class="settings-section" aria-labelledby="mode-heading">
+        <h3 id="mode-heading">Display mode</h3>
+        <div class="mode-options" id="mode-options" role="group" aria-label="Display mode">
+          <button type="button" data-mode-option="dark">☾ <span>Dark</span></button>
+          <button type="button" data-mode-option="light">☀ <span>Light</span></button>
+        </div>
+      </section>
+      <p class="settings-note">Your appearance choices are saved on this device.</p>
+    </dialog>
+    <script src="./script.js"></script>
+  </body>
+</html>
