@@ -25,6 +25,7 @@ const appearanceThemes = [
 
 if (resultsState) loadWrappedProfile();
 if (profileState) loadProfileHome();
+if (document.querySelector("#activity-state")) loadActivityPage();
 if (document.querySelector("#recommendation-state")) loadRecommendations();
 setupUsernameMemory();
 setupAppearanceSettings();
@@ -219,6 +220,115 @@ async function loadProfileHome() {
   }
   document.querySelector("#profile-state").hidden = true;
   document.querySelector("#profile-dashboard").hidden = false;
+  setupActivityLinks();
+}
+
+function setupActivityLinks() {
+  for (const panel of document.querySelectorAll("[data-activity-link]")) {
+    const kind = panel.dataset.activityLink;
+    const target = new URL("./activity.html", window.location.href);
+    target.searchParams.set("username", currentUsername);
+    target.searchParams.set("kind", kind);
+    panel.tabIndex = 0;
+    panel.setAttribute("role", "link");
+    panel.setAttribute("aria-label", `View all ${kind} list entries`);
+    panel.addEventListener("click", (event) => {
+      if (event.target.closest("a, button")) return;
+      window.location.href = target.href;
+    });
+    panel.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        window.location.href = target.href;
+      }
+    });
+  }
+}
+
+async function loadActivityPage() {
+  currentUsername = (new URLSearchParams(window.location.search).get("username") || "").trim();
+  const kind = new URLSearchParams(window.location.search).get("kind") === "manga" ? "manga" : "anime";
+  if (!currentUsername) {
+    const state = document.querySelector("#activity-state");
+    state.replaceChildren();
+    const message = document.createElement("p");
+    message.textContent = "Open activity from a profile so we can load its public MAL lists.";
+    const link = document.createElement("a");
+    link.href = "./";
+    link.textContent = "Choose a profile";
+    state.append(message, link);
+    return;
+  }
+  document.querySelector("#activity-username").textContent = `@${currentUsername}`;
+  const title = kind === "manga" ? "Your manga list" : "Your anime list";
+  document.querySelector("#activity-title").textContent = title;
+  document.querySelector("#activity-list-title").textContent = title;
+  document.querySelector("#activity-intro-kind").textContent = kind;
+  document.title = `${title} — MAL Analyzer`;
+  const back = document.querySelector("#activity-back");
+  back.href = `./profile.html?username=${encodeURIComponent(currentUsername)}`;
+  try {
+    const rawEntries = await fetchMediaList(currentUsername, kind);
+    const completed = rawEntries.map((entry) => normalizeEntry(entry, kind)).filter((entry) => entry && isCompletedEntry(entry));
+    renderActivityRows(completed, kind);
+    document.querySelector("#activity-state").hidden = true;
+    document.querySelector("#activity-dashboard").hidden = false;
+  } catch (error) {
+    const state = document.querySelector("#activity-state");
+    state.textContent = getErrorMessage(error);
+  }
+}
+
+function renderActivityRows(entries, kind) {
+  const list = document.querySelector("#activity-list");
+  document.querySelector("#activity-entry-count").textContent = `${entries.length} ${entries.length === 1 ? "entry" : "entries"}`;
+  list.replaceChildren();
+  const sorted = [...entries].sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base", numeric: true }));
+  if (!sorted.length) {
+    const empty = document.createElement("li");
+    empty.className = "activity-empty";
+    empty.textContent = `No ${kind} entries were found on this public list.`;
+    list.append(empty);
+    return;
+  }
+  for (const entry of sorted) {
+    const row = document.createElement("li");
+    row.className = "activity-row";
+    const button = document.createElement("button");
+    button.className = "activity-banner";
+    button.type = "button";
+    button.setAttribute("aria-label", entry.id ? `Open ${entry.title} on MyAnimeList` : entry.title);
+    if (entry.id) {
+      button.addEventListener("click", () => {
+        window.open(`https://myanimelist.net/${kind}/${encodeURIComponent(entry.id)}`, "_blank", "noopener,noreferrer");
+      });
+    } else {
+      button.disabled = true;
+    }
+    const cover = document.createElement("img");
+    cover.className = "activity-row-cover";
+    cover.alt = "";
+    cover.loading = "lazy";
+    cover.decoding = "async";
+    if (entry.image) cover.src = entry.image;
+    else cover.hidden = true;
+    cover.addEventListener("error", () => { cover.hidden = true; });
+    const body = document.createElement("div");
+    body.className = "activity-row-copy";
+    const title = document.createElement("h2");
+    title.textContent = entry.title;
+    const meta = document.createElement("p");
+    const status = entry.status ? entry.status.replaceAll("_", " ") : "List entry";
+    const unit = kind === "anime" ? "episodes" : "chapters";
+    meta.textContent = [status, entry.progress ? `${entry.progress} ${unit}` : "", entry.score ? `Score ${entry.score}` : ""].filter(Boolean).join(" · ");
+    const updated = document.createElement("p");
+    updated.className = "activity-row-date";
+    updated.textContent = entry.updatedAt ? `Updated ${formatDate(entry.updatedAt)}` : entry.finishedAt ? `Completed ${formatDate(entry.finishedAt)}` : "Date not listed";
+    body.append(title, meta, updated);
+    button.append(cover, body);
+    row.append(button);
+    list.append(row);
+  }
 }
 
 async function loadRecommendations() {
@@ -672,13 +782,13 @@ function showRecommendationError(message) {
   state.hidden = false;
 }
 
-function renderRecentList(entries, target, kind) {
+function renderRecentList(entries, target, kind, recentOnly = true) {
   const container = document.querySelector(target);
   container.replaceChildren();
   const recent = [...entries]
-    .filter((entry) => entry.status !== (kind === "anime" ? "plan_to_watch" : "plan_to_read"))
+    .filter((entry) => !recentOnly || entry.status !== (kind === "anime" ? "plan_to_watch" : "plan_to_read"))
     .sort((a, b) => dateValue(b.updatedAt || b.finishedAt) - dateValue(a.updatedAt || a.finishedAt))
-    .slice(0, 10);
+    .slice(0, recentOnly ? 10 : undefined);
   if (!recent.length) {
     const empty = document.createElement("p");
     empty.className = "list-empty";
@@ -690,6 +800,24 @@ function renderRecentList(entries, target, kind) {
   for (const entry of recent) {
     const card = document.createElement("article");
     card.className = "media-card";
+    if (kind === "anime" && entry.id) {
+      const malUrl = `https://myanimelist.net/anime/${encodeURIComponent(entry.id)}`;
+      card.tabIndex = 0;
+      card.setAttribute("role", "link");
+      card.setAttribute("aria-label", `Open ${entry.title} on MyAnimeList`);
+      card.addEventListener("click", (event) => {
+        if (event.target.closest("a")) return;
+        event.stopPropagation();
+        window.open(malUrl, "_blank", "noopener,noreferrer");
+      });
+      card.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          event.stopPropagation();
+          window.open(malUrl, "_blank", "noopener,noreferrer");
+        }
+      });
+    }
     const link = document.createElement("a");
     link.className = "media-cover-link";
     if (entry.id) {
