@@ -1091,16 +1091,16 @@ async function getAnimeDetails(id) {
 
 async function loadUserPosterBackdrop(entries) {
   const currentImages = readSafePosterCache();
-  if (currentImages.length >= 8) return;
+  if (currentImages.length >= 150) return;
 
   const candidates = [...entries]
     .filter((entry) => entry.id && entry.image)
     .sort(compareByScore)
-    .slice(0, 24);
+    .slice(0, 683);
   const safeImages = [];
   let cursor = 0;
   const workers = Array.from({ length: Math.min(3, candidates.length) }, async () => {
-    while (cursor < candidates.length && safeImages.length < 12) {
+    while (cursor < candidates.length && safeImages.length < 160) {
       const entry = candidates[cursor++];
       try {
         const detail = await getAnimeDetails(entry.id);
@@ -1114,7 +1114,7 @@ async function loadUserPosterBackdrop(entries) {
     }
   });
   await Promise.all(workers);
-  const uniqueImages = [...new Set(safeImages)].slice(0, 12);
+  const uniqueImages = [...new Set(safeImages)].slice(0, 160);
   if (uniqueImages.length) {
     writeSafePosterCache(uniqueImages);
     drawPosterBackdrop(uniqueImages);
@@ -1158,7 +1158,7 @@ function writeSafePosterCache(images) {
 }
 
 function safePosterCacheKey() {
-  return `mal-analyzer-safe-posters:${currentUsername.toLowerCase()}`;
+  return `mal-analyzer-safe-posters-v3:${currentUsername.toLowerCase()}`;
 }
 
 function drawCachedPosterBackdrop() {
@@ -1168,6 +1168,8 @@ function drawCachedPosterBackdrop() {
 
 function drawPosterBackdrop(images) {
   const rowIds = ["poster-row-one", "poster-row-two", "poster-row-three", "poster-row-four"];
+  const cleanImages = [...new Set(images.filter((src) => safeImageUrl(src)))];
+  if (!cleanImages.length) return;
   rowIds.forEach((id, rowIndex) => {
     const track = document.querySelector(`#${id}`);
     if (!track) return;
@@ -1176,8 +1178,8 @@ function drawPosterBackdrop(images) {
     group.className = "poster-group";
     // Give each row its own slice of posters so adjacent rows do not repeat
     // the same anime in the same order.
-    const rowImages = images.filter((_, imageIndex) => imageIndex % rowIds.length === rowIndex);
-    (rowImages.length ? rowImages : images).forEach((src, imageIndex) => {
+    const rowImages = cleanImages.filter((_, imageIndex) => imageIndex % rowIds.length === rowIndex);
+    rowImages.forEach((src) => {
       const frame = document.createElement("span");
       frame.className = "poster-frame";
       const image = document.createElement("img");
@@ -1186,7 +1188,6 @@ function drawPosterBackdrop(images) {
       image.loading = "eager";
       image.decoding = "async";
       image.draggable = false;
-      image.style.setProperty("--poster-index", String(imageIndex));
       frame.append(image);
       group.append(frame);
     });
