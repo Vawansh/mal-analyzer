@@ -1174,7 +1174,10 @@ function drawPosterBackdrop(images) {
     track.replaceChildren();
     const group = document.createElement("div");
     group.className = "poster-group";
-    images.forEach((src, imageIndex) => {
+    // Give each row its own slice of posters so adjacent rows do not repeat
+    // the same anime in the same order.
+    const rowImages = images.filter((_, imageIndex) => imageIndex % rowIds.length === rowIndex);
+    (rowImages.length ? rowImages : images).forEach((src, imageIndex) => {
       const frame = document.createElement("span");
       frame.className = "poster-frame";
       const image = document.createElement("img");
@@ -1183,7 +1186,7 @@ function drawPosterBackdrop(images) {
       image.loading = "eager";
       image.decoding = "async";
       image.draggable = false;
-      image.style.setProperty("--poster-index", String((imageIndex + rowIndex * 2) % images.length));
+      image.style.setProperty("--poster-index", String(imageIndex));
       frame.append(image);
       group.append(frame);
     });
